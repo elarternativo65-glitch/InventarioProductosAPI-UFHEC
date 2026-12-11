@@ -18,12 +18,14 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products
             .AsNoTracking()
+            .Include(p => p.Category)
             .ToListAsync();
     }
 
     public async Task<Product?> GetByUuidAsync(Guid uuid)
     {
         return await _context.Products
+            .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Uuid == uuid);
     }
 

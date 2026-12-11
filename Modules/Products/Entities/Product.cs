@@ -1,4 +1,7 @@
 
+
+using InventarioProductosAPI.Modules.Categories.Entities;
+
 namespace InventarioProductosAPI.Modules.Products.Entities;
 
 public class Product
@@ -10,4 +13,8 @@ public class Product
     public decimal Price { get; set; }
 
     public int Stock { get; set; }
+
+    public Guid? CategoryId { get; set; }
+
+    public Category? Category { get; set; }
 }

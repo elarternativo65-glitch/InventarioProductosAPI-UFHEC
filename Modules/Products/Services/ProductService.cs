@@ -2,16 +2,22 @@
 using InventarioProductosAPI.Modules.Products.Dtos;
 using InventarioProductosAPI.Modules.Products.Entities;
 using InventarioProductosAPI.Modules.Products.Repositories;
+using InventarioProductosAPI.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace InventarioProductosAPI.Modules.Products.Services;
 
 public class ProductService : IProductService
 {
     private readonly IProductRepository _repository;
+    private readonly AppDbContext _context;
 
-    public ProductService(IProductRepository repository)
+    public ProductService(
+        IProductRepository repository,
+        AppDbContext context)
     {
         _repository = repository;
+        _context = context;
     }
 
     public async Task<List<Product>> GetAllAsync()
@@ -26,12 +32,22 @@ public class ProductService : IProductService
 
     public async Task<Product> CreateAsync(CreateProductDto dto)
     {
+        if (dto.CategoryId.HasValue)
+        {
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Uuid == dto.CategoryId.Value);
+
+            if (!categoryExists)
+                throw new ArgumentException("La categoría indicada no existe.");
+        }
+
         var product = new Product
         {
             Uuid = Guid.NewGuid(),
             Name = dto.Name.Trim(),
             Price = dto.Price,
-            Stock = dto.Stock
+            Stock = dto.Stock,
+            CategoryId = dto.CategoryId
         };
 
         return await _repository.CreateAsync(product);
